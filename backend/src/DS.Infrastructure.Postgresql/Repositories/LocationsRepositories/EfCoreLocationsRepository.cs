@@ -19,22 +19,11 @@ public class EfCoreLocationsRepository : ILocationsRepository
         _logger = logger;
     }
 
-    public async Task<Result<Guid, Error>> Add(Location location, CancellationToken cancellationToken)
+    public Task<Result<Guid, Error>> Add(Location location, CancellationToken cancellationToken)
     {
-        try
-        {
-            _dbContext.Locations.Add(location);
+        _dbContext.Locations.Add(location);
         
-            await _dbContext.SaveChangesAsync(cancellationToken);
-        
-            return location.Id;
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "Не удалось сохранить Локацию {LocationId}",  location.Id);
-            
-            return Error.Failure("location.add.failed", "Не удалось сохранить локацию");
-        }
+        return Task.FromResult<Result<Guid, Error>>(location.Id);
     }
     
     public async Task<Result<Location, Error>> GetById(Guid locationId, CancellationToken cancellationToken)
@@ -52,55 +41,6 @@ public class EfCoreLocationsRepository : ILocationsRepository
         {
             _logger.LogError(exception, "Не удалось получить локацию {LocationId}", locationId);
             return Error.Failure("location.get.failed", "Не удалось получить локацию");
-        }
-    }
-
-    public async Task<UnitResult<Error>> Update(Location location, CancellationToken cancellationToken)
-    {
-        try
-        {
-            int rowsAffected = await _dbContext.Locations
-                .Where(l => l.Id == location.Id)
-                .ExecuteUpdateAsync(
-                    setter => setter
-                        .SetProperty(l => l.Name, location.Name)
-                        .SetProperty(l => l.Address, location.Address)
-                        .SetProperty(l => l.Timezone, location.Timezone)
-                        .SetProperty(l => l.UpdatedAt, location.UpdatedAt), cancellationToken);
-
-            if (rowsAffected == 0)
-                return Error.NotFound("location.not_found", $"Локация {location.Id} не найдена");
-
-            return UnitResult.Success<Error>();
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "Не удалось обновить локацию {LocationId}", location.Id);
-            return Error.Failure("location.update.failed", "Не удалось обновить локацию");
-        }
-    }
-    
-    public async Task<UnitResult<Error>> UpdateName(Location location, CancellationToken cancellationToken)
-    {
-        try
-        {
-            int rowsAffected = await _dbContext.Locations
-                .Where(l => l.Id == location.Id)
-                .ExecuteUpdateAsync(
-                    setter => setter
-                        .SetProperty(l => l.Name, location.Name)
-                        .SetProperty(l => l.UpdatedAt, location.UpdatedAt), cancellationToken);
-
-            if (rowsAffected == 0)
-                return Error.NotFound("location.not_found", $"Локация {location.Id} не найдена");
-            
-            return UnitResult.Success<Error>();
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "Не удалось обновить название локации {LocationId}", location.Id);
-
-            return Error.Failure("location.name.update.failed", "Не удалось обновить название локации");
         }
     }
     

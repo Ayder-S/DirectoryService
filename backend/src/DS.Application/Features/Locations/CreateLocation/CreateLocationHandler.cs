@@ -14,17 +14,19 @@ namespace DS.Application.Features.Locations.CreateLocation;
 public class CreateLocationHandler : ICommandHandler<Guid, CreateLocationCommand>
 {
     private readonly ILocationsRepository _locationsRepository;
+    private readonly ITransactionManager _transactionManager;
     private readonly ILogger<CreateLocationHandler> _logger;
     private readonly IValidator<CreateLocationRequest> _validator;
 
     public CreateLocationHandler(
         ILocationsRepository locationsRepository,
         ILogger<CreateLocationHandler> logger,
-        IValidator<CreateLocationRequest> validator)
+        IValidator<CreateLocationRequest> validator, ITransactionManager transactionManager)
     {
         _locationsRepository = locationsRepository;
         _logger = logger;
         _validator = validator;
+        _transactionManager = transactionManager;
     }
 
     public async Task<Result<Guid, ErrorsList>> Handle(CreateLocationCommand command, CancellationToken cancellationToken)
@@ -60,6 +62,10 @@ public class CreateLocationHandler : ICommandHandler<Guid, CreateLocationCommand
         var addResult = await _locationsRepository.Add(location.Value, cancellationToken);
         if (addResult.IsFailure)
             return addResult.Error.ToErrors();
+        
+        var saveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
+        if (saveResult.IsFailure)
+            return saveResult.Error.ToErrors();
         
         _logger.LogInformation("Локация {LocationId} успешно создана с названием {LocationName}", location.Value.Id, nameResult.Value);
 

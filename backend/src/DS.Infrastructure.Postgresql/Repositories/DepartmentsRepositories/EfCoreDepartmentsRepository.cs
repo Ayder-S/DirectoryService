@@ -19,28 +19,17 @@ public class EfCoreDepartmentsRepository : IDepartmentsRepository
         _logger = logger;
     }
 
-    public async Task<Result<Guid, Error>> Add(
+    public Task<Result<Guid, Error>> Add(
         Department department,
         IReadOnlyList<DepartmentLocation> relation,
         CancellationToken cancellationToken)
     {
-        try
-        {
-            _dbContext.Departments.Add(department);
+        _dbContext.Departments.Add(department);
 
-            if (relation.Count > 0)
-                _dbContext.DepartmentLocations.AddRange(relation);
+        if (relation.Count > 0)
+            _dbContext.DepartmentLocations.AddRange(relation);
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            
-            return department.Id;
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "Не удалось сохранить подразделение {DepartmentId}", department.Id);
-
-            return Error.Failure("department.add.failed", "Не удалось сохранить подразделение");
-        }
+        return Task.FromResult<Result<Guid, Error>>(department.Id);
     }
 
     public async Task<Result<Department, Error>> GetById(Guid departmentId, CancellationToken cancellationToken)
@@ -58,55 +47,6 @@ public class EfCoreDepartmentsRepository : IDepartmentsRepository
         {
             _logger.LogError(exception, "Не удалось получить подразделение {DepartmentId}", departmentId);
             return Error.Failure ("department.get.failed", "Не удалось получить подразделение");
-        }
-    }
-
-    public async Task<UnitResult<Error>> Update(Department department, CancellationToken cancellationToken)
-    {
-        try
-        {
-            int rowsAffected = await _dbContext.Departments
-                .Where(d => d.Id == department.Id)
-                .ExecuteUpdateAsync(
-                    setter => setter
-                        .SetProperty(d => d.Name, department.Name)
-                        .SetProperty(d => d.Identifier, department.Identifier)
-                        .SetProperty(d => d.Depth, department.Depth)
-                        .SetProperty(d => d.Path, department.Path)
-                        .SetProperty(d => d.UpdatedAt, department.UpdatedAt), cancellationToken);
-
-            if (rowsAffected == 0)
-                return Error.NotFound("department.not_found", $"Подразделение {department.Id} не найдено");
-            
-            return UnitResult.Success<Error>();
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "Не удалось обновить название подразделения {DepartmentId}",  department.Id);
-            return Error.Failure("department.name.update.failed", "Не удалось обновить название подразделения");
-        }
-    }
-
-    public async Task<UnitResult<Error>> UpdateName(Department department, CancellationToken cancellationToken)
-    {
-        try
-        {
-            int rowsAffected = await _dbContext.Departments
-                .Where(d => d.Id == department.Id)
-                .ExecuteUpdateAsync(
-                    setter => setter
-                    .SetProperty(d => d.Name, department.Name)
-                    .SetProperty(d => d.UpdatedAt, department.UpdatedAt), cancellationToken);
-
-            if (rowsAffected == 0)
-                return Error.NotFound("department.not_found", $"Подразделение {department.Id} не найдено");
-            
-            return UnitResult.Success<Error>();
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "Не удалось обновить название подразделения {DepartmentId}",  department.Id);
-            return Error.Failure("departmnet.name.update.failed", "Не удалось обновить название подразделения");
         }
     }
 }

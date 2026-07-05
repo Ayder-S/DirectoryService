@@ -14,15 +14,18 @@ public class UpdateLocationHandler : ICommandHandler<Guid, UpdateLocationCommand
 {
     private readonly ILocationsRepository _locationsRepository;
     private readonly IValidator<UpdateLocationRequest> _validator;
+    private readonly ITransactionManager _transactionManager;
     private readonly ILogger<UpdateLocationHandler> _logger;
 
     public UpdateLocationHandler(
         ILocationsRepository locationsRepository,
         IValidator<UpdateLocationRequest> validator,
+        ITransactionManager transactionManager,
         ILogger<UpdateLocationHandler> logger)
     {
         _locationsRepository = locationsRepository;
         _validator = validator;
+        _transactionManager = transactionManager;
         _logger = logger;
     }
 
@@ -53,15 +56,13 @@ public class UpdateLocationHandler : ICommandHandler<Guid, UpdateLocationCommand
         var timezone = Timezone.Create(command.Request.TimeZone).Value;
 
         if (await _locationsRepository.ExistsByNameWithoutId(name, command.Id, cancellationToken))
-        {
             return Error.Conflict("location.name.taken", $"Локация с названием '{name.Value}' уже существует").ToErrors();
-        }
         
         location.UpdateLocation(name, address, timezone);
 
-        var updateResult = await _locationsRepository.Update(location, cancellationToken);
-        if (updateResult.IsFailure)
-            return updateResult.Error.ToErrors();
+        var updatedResult = await _transactionManager.SaveChangesAsync(cancellationToken);
+        if (updatedResult.IsFailure)
+            return updatedResult.Error.ToErrors();
         
         _logger.LogInformation("Локация {LocationId} успешно обновлена", location.Id);
 

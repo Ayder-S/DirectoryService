@@ -71,15 +71,16 @@ try
     });
 
     builder.Services.AddSingleton<IDbConnectionFactory, NpgsqlConnectionFactory>();
+    builder.Services.AddScoped<ITransactionManager, TransactionManager>();
 
-// builder.Services.AddScoped<ILocationsRepository, EfCoreLocationsRepository>();
-    builder.Services.AddScoped<ILocationsRepository, NpgsqlLocationsRepository>();
+    builder.Services.AddScoped<ILocationsRepository, EfCoreLocationsRepository>();
+    // builder.Services.AddScoped<ILocationsRepository, NpgsqlLocationsRepository>();
 
-// builder.Services.AddScoped<IDepartmentsRepository, EfCoreDepartmentsRepository>();
-    builder.Services.AddScoped<IDepartmentsRepository, NpgsqlDepartmentsRepository>();
+    builder.Services.AddScoped<IDepartmentsRepository, EfCoreDepartmentsRepository>();
+    // builder.Services.AddScoped<IDepartmentsRepository, NpgsqlDepartmentsRepository>();
 
-// builder.Services.AddScoped<IDepartmentLocationsRepository, EfCoreDepartmentLocationsRepository>();
-    builder.Services.AddScoped<IDepartmentLocationsRepository, NpgsqlDepartmentLocationsRepository>();
+    builder.Services.AddScoped<IDepartmentLocationsRepository, EfCoreDepartmentLocationsRepository>();
+    // builder.Services.AddScoped<IDepartmentLocationsRepository, NpgsqlDepartmentLocationsRepository>();
 
     builder.Services.AddApplication();
 

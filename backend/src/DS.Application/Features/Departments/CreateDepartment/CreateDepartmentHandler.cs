@@ -17,16 +17,18 @@ public class CreateDepartmentHandler : ICommandHandler<Guid, CreateDepartmentCom
     private readonly IDepartmentsRepository _departmentsRepository;
     private readonly ILocationsRepository _locationsRepository;
     private readonly IValidator<CreateDepartmentRequest> _validator;
+    private readonly ITransactionManager _transactionManager;
     private readonly ILogger<CreateDepartmentHandler> _logger;
     
     public CreateDepartmentHandler(
         IDepartmentsRepository departmentsRepository, 
         IValidator<CreateDepartmentRequest> validator, 
         ILogger<CreateDepartmentHandler> logger, 
-        ILocationsRepository locationsRepository)
+        ILocationsRepository locationsRepository, ITransactionManager transactionManager)
     {
         _departmentsRepository = departmentsRepository;
         _locationsRepository = locationsRepository;
+        _transactionManager = transactionManager;
         _validator = validator;
         _logger = logger;
     }
@@ -67,9 +69,13 @@ public class CreateDepartmentHandler : ICommandHandler<Guid, CreateDepartmentCom
         var relations = command.Request.LocationIds
             .Select(locationId => DepartmentLocation.Create(department.Id, locationId)).ToList();
         
-        var addResult = await _departmentsRepository.Add(department, relations, cancellationToken);
-        if (addResult.IsFailure)
-            return addResult.Error.ToErrors();
+        var addRelationResult = await _departmentsRepository.Add(department, relations, cancellationToken);
+        if (addRelationResult.IsFailure)
+            return addRelationResult.Error.ToErrors();
+        
+        var saveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
+        if (saveResult.IsFailure)
+            return saveResult.Error.ToErrors();
         
         _logger.LogInformation("Подразделение {DepartmentId} успешно создано с названием {DepartmentName}", department.Id, department.Name.Value);
 
