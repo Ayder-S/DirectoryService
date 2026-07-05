@@ -14,13 +14,15 @@ public class UpdateDepartmentNameHandler : ICommandHandler<Guid, UpdateDepartmen
 {
     private readonly IDepartmentsRepository _departmentsRepository;
     private readonly IValidator<UpdateDepartmentNameRequest> _validator;
+    private readonly ITransactionManager _transactionManager;
     private readonly ILogger<UpdateDepartmentNameHandler> _logger;
     
-    public UpdateDepartmentNameHandler(IDepartmentsRepository departmentsRepository, IValidator<UpdateDepartmentNameRequest> validator, ILogger<UpdateDepartmentNameHandler> logger)
+    public UpdateDepartmentNameHandler(IDepartmentsRepository departmentsRepository, IValidator<UpdateDepartmentNameRequest> validator, ILogger<UpdateDepartmentNameHandler> logger, ITransactionManager transactionManager)
     {
         _departmentsRepository = departmentsRepository;
         _validator = validator;
         _logger = logger;
+        _transactionManager = transactionManager;
     }
     
     public async Task<Result<Guid, ErrorsList>> Handle(UpdateDepartmentNameCommand command, CancellationToken cancellationToken)
@@ -42,9 +44,9 @@ public class UpdateDepartmentNameHandler : ICommandHandler<Guid, UpdateDepartmen
         
         department.UpdateDepartment(name);
 
-        var updateResult = await _departmentsRepository.UpdateName(department, cancellationToken);
-        if (updateResult.IsFailure)
-            return updateResult.Error.ToErrors();
+        var saveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
+        if (saveResult.IsFailure)
+            return saveResult.Error.ToErrors();
         
         _logger.LogInformation("Подразделение {DepartmentId} успешно обновлено", department.Id);
 

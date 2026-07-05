@@ -19,26 +19,16 @@ public class EfCoreDepartmentLocationsRepository : IDepartmentLocationsRepositor
         _logger = logger;
     }
     
-    public async Task<UnitResult<Error>> AddRelation(
+    public Task<UnitResult<Error>> AddRelation(
         Guid departmentId, 
         Guid locationId, 
         CancellationToken cancellationToken)
     {
-        try
-        {
-            var relation = DepartmentLocation.Create(departmentId, locationId);
+        var relation = DepartmentLocation.Create(departmentId, locationId);
             
-            await _dbContext.DepartmentLocations.AddAsync(relation, cancellationToken);
+        _dbContext.DepartmentLocations.Add(relation);
             
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
-            return UnitResult.Success<Error>();
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "Не удалось сохранить связь между Локацией {LocationId} и Подразделением {DepartmentId}",  locationId, departmentId);
-            return Error.Failure("relation.add.failed", "Не удалось сохранить связь");
-        }
+        return Task.FromResult(UnitResult.Success<Error>());    
     }
 
     public async Task<UnitResult<Error>> DeleteRelation(
@@ -46,22 +36,15 @@ public class EfCoreDepartmentLocationsRepository : IDepartmentLocationsRepositor
         Guid locationId, 
         CancellationToken cancellationToken)
     {
-        try
-        {
-            int rowsAffected = await _dbContext.DepartmentLocations
-                .Where(dl => dl.DepartmentId == departmentId && dl.LocationId == locationId)
-                .ExecuteDeleteAsync(cancellationToken);
-
-            if (rowsAffected == 0)
-                return Error.NotFound("departmentLocations.relation.not_found", $"Связь между подразделением {departmentId} и локацией {locationId} не найдена");
-            
-            return UnitResult.Success<Error>();
-        }
-        catch (Exception exception)
-        {
-            _logger.LogError(exception, "Не удалось удалить связь между Локацией {LocationId} и Подразделением {DepartmentId}", locationId, departmentId);
-            return Error.Failure("departmentLocations.relation.delete.failed", "Не удалось удалить связь");
-        }
+        var relation = await _dbContext.DepartmentLocations
+            .FirstOrDefaultAsync(dl => dl.DepartmentId == departmentId && dl.LocationId == locationId,  cancellationToken);
+        
+        if (relation is null)
+            return Error.NotFound("relation.notfound", "Связь не найдена");
+        
+        _dbContext.DepartmentLocations.Remove(relation);
+        
+        return UnitResult.Success<Error>();
     }
 
     public async Task<bool> DepLocRelationExists(Guid departmentId, Guid locationId,

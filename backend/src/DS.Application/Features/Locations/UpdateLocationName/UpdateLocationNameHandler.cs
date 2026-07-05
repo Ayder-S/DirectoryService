@@ -14,15 +14,18 @@ public class UpdateLocationNameHandler : ICommandHandler<Guid, UpdateLocationNam
 {
     private readonly ILocationsRepository _locationsRepository;
     private readonly IValidator<UpdateLocationNameRequest> _validator;
+    private readonly ITransactionManager _transactionManager;
     private readonly ILogger<UpdateLocationNameHandler> _logger;
 
     public UpdateLocationNameHandler(
         ILocationsRepository locationsRepository,
         IValidator<UpdateLocationNameRequest> validator,
+        ITransactionManager transactionManager,
         ILogger<UpdateLocationNameHandler> logger)
     {
         _locationsRepository = locationsRepository;
         _validator = validator;
+        _transactionManager = transactionManager;
         _logger = logger;
     }
 
@@ -35,22 +38,22 @@ public class UpdateLocationNameHandler : ICommandHandler<Guid, UpdateLocationNam
         if (!validationResult.IsValid)
             return validationResult.ToErrors();
         
+        var locationResult = await _locationsRepository.GetById(command.Id, cancellationToken);
+        if (locationResult.IsFailure)
+            return locationResult.Error.ToErrors();
+        
         var name = Name.Create(command.Request.Name).Value;
         
         if (await _locationsRepository.ExistsByNameWithoutId(name, command.Id, cancellationToken))
             return Error.Conflict("location.name.taken", $"Локация с названием '{name.Value}' уже существует").ToErrors();
         
-        var locationResult = await _locationsRepository.GetById(command.Id, cancellationToken);
-        if (locationResult.IsFailure)
-            return locationResult.Error.ToErrors();
-        
         var location = locationResult.Value;
 
         location.RenameLocation(name);
 
-        var updateResult = await _locationsRepository.UpdateName(location, cancellationToken);
-        if (updateResult.IsFailure)
-            return updateResult.Error.ToErrors();
+        var renameResult = await _transactionManager.SaveChangesAsync(cancellationToken);
+        if (renameResult.IsFailure)
+            return renameResult.Error.ToErrors();
         
         _logger.LogInformation("Название локации {LocationId} успешно обновлено на название {LocationName}",  location.Id, name.Value);
 

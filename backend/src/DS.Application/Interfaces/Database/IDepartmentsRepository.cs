@@ -13,9 +13,4 @@ public interface IDepartmentsRepository
         CancellationToken cancellationToken);
     
     Task<Result<Department, Error>> GetById(Guid departmentId, CancellationToken cancellationToken);
-    
-    Task<UnitResult<Error>> Update(Department department, CancellationToken cancellationToken);
-    
-    Task<UnitResult<Error>> UpdateName(Department department, CancellationToken cancellationToken);
-
 }
