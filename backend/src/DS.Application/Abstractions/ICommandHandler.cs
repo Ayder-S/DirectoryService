@@ -1,7 +1,7 @@
 ﻿using CSharpFunctionalExtensions;
 using Shared.Kernel.AppFails;
 
-namespace DS.Application.Interfaces.Abstractions;
+namespace DS.Application.Abstractions;
 
 public interface ICommand;
 

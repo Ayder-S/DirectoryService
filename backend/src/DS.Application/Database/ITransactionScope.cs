@@ -1,7 +1,7 @@
 ﻿using CSharpFunctionalExtensions;
 using Shared.Kernel.AppFails;
 
-namespace DS.Application.Interfaces.Database;
+namespace DS.Application.Database;
 
 public interface ITransactionScope : IAsyncDisposable
 {
