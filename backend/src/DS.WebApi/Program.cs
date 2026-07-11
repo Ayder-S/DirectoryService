@@ -1,11 +1,13 @@
 using System.Globalization;
 using DS.Application;
-using DS.Application.Interfaces.Database;
+using DS.Application.Database;
 using DS.Infrastructure.Postgresql;
 using DS.Infrastructure.Postgresql.Database;
 using DS.Infrastructure.Postgresql.Repositories.DepartmentLocationsRepositories;
+using DS.Infrastructure.Postgresql.Repositories.DepartmentPositionsRepositories;
 using DS.Infrastructure.Postgresql.Repositories.DepartmentsRepositories;
 using DS.Infrastructure.Postgresql.Repositories.LocationsRepositories;
+using DS.Infrastructure.Postgresql.Repositories.PositionsRepositories;
 using DS.WebApi.Middlewares;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -81,6 +83,10 @@ try
 
     builder.Services.AddScoped<IDepartmentLocationsRepository, EfCoreDepartmentLocationsRepository>();
     // builder.Services.AddScoped<IDepartmentLocationsRepository, NpgsqlDepartmentLocationsRepository>();
+
+    builder.Services.AddScoped<IPositionsRepository, EfCorePositionsRepository>();
+
+    builder.Services.AddScoped<IDepartmentPositionsRepository, EfCoreDepartmentPositionsRepository>();
 
     builder.Services.AddApplication();
 

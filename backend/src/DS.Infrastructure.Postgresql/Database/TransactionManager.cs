@@ -1,5 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
-using DS.Application.Interfaces.Database;
+using DS.Application.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;

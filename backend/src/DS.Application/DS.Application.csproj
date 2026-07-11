@@ -20,7 +20,9 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="Interfaces\" />
+      <Folder Include="Features\Departments\DeleteDepartment\" />
+      <Folder Include="Features\Locations\DeleteLocation\" />
+      <Folder Include="Features\Positions\CreatePositionHandler\" />
     </ItemGroup>
 
 </Project>
