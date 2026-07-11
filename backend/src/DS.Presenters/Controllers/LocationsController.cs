@@ -1,7 +1,8 @@
+using DS.Application.Abstractions;
 using DS.Application.Features.Locations.CreateLocation;
+using DS.Application.Features.Locations.DeleteLocation;
 using DS.Application.Features.Locations.UpdateLocation;
 using DS.Application.Features.Locations.UpdateLocationName;
-using DS.Application.Interfaces.Abstractions;
 using DS.Contracts.Locations.Create;
 using DS.Contracts.Locations.Get;
 using DS.Contracts.Locations.Update;
@@ -57,14 +58,12 @@ public class LocationsController : ControllerBase
         return await handler.Handle(new UpdateLocationNameCommand(locationId, request), cancellationToken);
     }
 
-    // [HttpDelete("{locationId:guid}")]
-    // public async Task<EndpointResult<Guid>> Delete([FromRoute] Guid locationId, CancellationToken cancellationToken)
-    // {
-    //     
-    // }
     [HttpDelete("{locationId:guid}")]
-    public async Task<IActionResult> Delete([FromRoute] Guid locationId, CancellationToken cancellationToken)
+    public async Task<EndpointResult> Delete(
+        [FromRoute] Guid locationId,
+        [FromServices] ICommandHandler<DeleteLocationCommand> handler,
+        CancellationToken cancellationToken)
     {
-        return Ok();
+        return await handler.Handle(new DeleteLocationCommand(locationId), cancellationToken);
     }
 }

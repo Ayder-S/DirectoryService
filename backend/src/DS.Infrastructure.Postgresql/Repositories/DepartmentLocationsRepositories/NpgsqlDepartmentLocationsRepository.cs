@@ -1,6 +1,6 @@
 ﻿using CSharpFunctionalExtensions;
 using Dapper;
-using DS.Application.Interfaces.Database;
+using DS.Application.Database;
 using DS.Domain.Entities;
 using DS.Domain.Relation;
 using DS.Infrastructure.Postgresql.Database;
@@ -123,6 +123,38 @@ public class NpgsqlDepartmentLocationsRepository : IDepartmentLocationsRepositor
             new CommandDefinition(
                 relationExistsSql,
                 new { DepartmentId = departmentId, LocationId = locationId },
+                cancellationToken: cancellationToken));
+    }
+
+    public async Task RemoveByLocationId(Guid locationId, CancellationToken cancellationToken)
+    {
+        using var connection = await _connectionFactory.CreateConnectionAsync(cancellationToken);
+
+        const string deleteByLocationSql = """
+                                           DELETE FROM department_locations
+                                           WHERE location_id = @locationId
+                                           """;
+
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                deleteByLocationSql,
+                new { LocationId = locationId },
+                cancellationToken: cancellationToken));
+    }
+
+    public async Task RemoveByDepartmentId(Guid departmentId, CancellationToken cancellationToken)
+    {
+        using var connection = await _connectionFactory.CreateConnectionAsync(cancellationToken);
+
+        const string deleteByDepartmentSql = """
+                                             DELETE FROM department_locations
+                                             WHERE department_id = @departmentId
+                                             """;
+
+        await connection.ExecuteAsync(
+            new CommandDefinition(
+                deleteByDepartmentSql,
+                new { DepartmentId = departmentId },
                 cancellationToken: cancellationToken));
     }
 }

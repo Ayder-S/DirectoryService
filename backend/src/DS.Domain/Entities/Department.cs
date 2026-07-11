@@ -61,6 +61,12 @@ public class Department
         UpdatedAt = DateTime.UtcNow;
     }
 
+    public void Deactivate()
+    {
+        IsActive = false;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
     public static Department RestoreFromDb(
         Guid id,
         Name name,

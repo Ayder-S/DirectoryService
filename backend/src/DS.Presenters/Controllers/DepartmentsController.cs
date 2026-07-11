@@ -1,6 +1,7 @@
-﻿using DS.Application.Features.Departments.CreateDepartment;
+﻿using DS.Application.Abstractions;
+using DS.Application.Features.Departments.CreateDepartment;
+using DS.Application.Features.Departments.DeleteDepartment;
 using DS.Application.Features.Departments.UpdateDepartment;
-using DS.Application.Interfaces.Abstractions;
 using DS.Contracts.Departments.Create;
 using DS.Contracts.Departments.Update;
 using Microsoft.AspNetCore.Mvc;
@@ -41,4 +42,12 @@ public class DepartmentsController : ControllerBase
         return await handler.Handle(new UpdateDepartmentNameCommand(departmentId, request), cancellationToken);
     }
 
+    [HttpDelete("{departmentId:guid}")]
+    public async Task<EndpointResult> Delete(
+        [FromRoute] Guid departmentId,
+        [FromServices] ICommandHandler<DeleteDepartmentCommand> handler,
+        CancellationToken cancellationToken)
+    {
+        return await handler.Handle(new DeleteDepartmentCommand(departmentId), cancellationToken);
+    }
 }

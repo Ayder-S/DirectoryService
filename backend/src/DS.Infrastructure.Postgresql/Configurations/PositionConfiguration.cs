@@ -12,7 +12,11 @@ public class PositionConfiguration : IEntityTypeConfiguration<Position>
     { 
         builder.ToTable("positions");
         
-        builder.HasKey(p => p.Id).HasName("pk_positions");
+        builder.HasKey(p => p.Id)
+            .HasName("pk_positions");
+
+        builder.Property(p => p.Id)
+            .HasColumnName("id");
         
         builder.Property(p => p.Name)
             .HasColumnName("name")

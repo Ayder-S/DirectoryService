@@ -1,4 +1,4 @@
-﻿using DS.Application.Interfaces.Abstractions;
+﻿using DS.Application.Abstractions;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
