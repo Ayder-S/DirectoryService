@@ -1,5 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
-using DS.Application.Interfaces.Database;
+using DS.Application.Database;
 using DS.Domain.Entities;
 using DS.Domain.Relation;
 using Microsoft.EntityFrameworkCore;
@@ -51,5 +51,25 @@ public class EfCoreDepartmentLocationsRepository : IDepartmentLocationsRepositor
         CancellationToken cancellationToken)
     {
         return await _dbContext.DepartmentLocations.AnyAsync(dl => dl.DepartmentId == departmentId && dl.LocationId == locationId, cancellationToken);
+    }
+
+    public async Task RemoveByLocationId(Guid locationId, CancellationToken cancellationToken)
+    {
+        var relations = await _dbContext.DepartmentLocations
+            .Where(dl => dl.LocationId == locationId)
+            .ToListAsync(cancellationToken);
+
+        if (relations.Count > 0)
+            _dbContext.DepartmentLocations.RemoveRange(relations);
+    }
+
+    public async Task RemoveByDepartmentId(Guid departmentId, CancellationToken cancellationToken)
+    {
+        var relations = await _dbContext.DepartmentLocations
+            .Where(dl => dl.DepartmentId == departmentId)
+            .ToListAsync(cancellationToken);
+
+        if (relations.Count > 0)
+            _dbContext.DepartmentLocations.RemoveRange(relations);
     }
 }

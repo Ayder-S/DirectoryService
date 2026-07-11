@@ -1,5 +1,5 @@
 ﻿using CSharpFunctionalExtensions;
-using DS.Application.Interfaces.Database;
+using DS.Application.Database;
 using DS.Domain.Entities;
 using DS.Domain.Relation;
 using Microsoft.EntityFrameworkCore;

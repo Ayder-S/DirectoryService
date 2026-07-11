@@ -1,6 +1,6 @@
 ﻿using CSharpFunctionalExtensions;
-using DS.Application.Interfaces.Abstractions;
-using DS.Application.Interfaces.Database;
+using DS.Application.Abstractions;
+using DS.Application.Database;
 using Microsoft.Extensions.Logging;
 using Shared.Kernel.AppFails;
 
@@ -11,17 +11,20 @@ public class CreateDepartmentLocationHandler : ICommandHandler<CreateDepartmentL
     private readonly IDepartmentsRepository _departmentsRepository;
     private readonly ILocationsRepository _locationsRepository;
     private readonly IDepartmentLocationsRepository _departmentLocationsRepository;
+    private readonly ITransactionManager _transactionManager;
     private readonly ILogger<CreateDepartmentLocationHandler> _logger;
 
     public CreateDepartmentLocationHandler(
-        IDepartmentsRepository departmentsRepository, 
-        ILocationsRepository locationsRepository, 
-        IDepartmentLocationsRepository departmentLocationsRepository, 
+        IDepartmentsRepository departmentsRepository,
+        ILocationsRepository locationsRepository,
+        IDepartmentLocationsRepository departmentLocationsRepository,
+        ITransactionManager transactionManager,
         ILogger<CreateDepartmentLocationHandler> logger)
     {
         _departmentsRepository = departmentsRepository;
         _locationsRepository = locationsRepository;
         _departmentLocationsRepository = departmentLocationsRepository;
+        _transactionManager = transactionManager;
         _logger = logger;
     }
 
@@ -46,9 +49,13 @@ public class CreateDepartmentLocationHandler : ICommandHandler<CreateDepartmentL
             
         if (relationResult.IsFailure)
             return relationResult.Error.ToErrors();
-        
+
+        var saveResult = await _transactionManager.SaveChangesAsync(cancellationToken);
+        if (saveResult.IsFailure)
+            return saveResult.Error.ToErrors();
+
         _logger.LogInformation("Связь между Подразделением {DepartmentId} и Локацией {LocationId} успешно создана", command.DepartmentId, command.LocationId);
-        
+
         return UnitResult.Success<ErrorsList>();
     }
     

@@ -1,6 +1,6 @@
 ﻿using CSharpFunctionalExtensions;
-using DS.Application.Interfaces.Abstractions;
-using DS.Application.Interfaces.Database;
+using DS.Application.Abstractions;
+using DS.Application.Database;
 using Microsoft.Extensions.Logging;
 using Shared.Kernel.AppFails;
 
