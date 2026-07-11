@@ -34,4 +34,16 @@ public class Position
     {
         return new Position(name, description);
     }
+
+    public void Rename(Name name)
+    {
+        Name = name;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void Deactivate()
+    {
+        IsActive = false;
+        UpdatedAt = DateTime.UtcNow;
+    }
 }

@@ -52,6 +52,12 @@ public class Location
         UpdatedAt = DateTime.UtcNow;
     }
 
+    public void Deactivate()
+    {
+        IsActive = false;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
     public static Location RestoreFromDb(
         Guid id,
         Name name,
