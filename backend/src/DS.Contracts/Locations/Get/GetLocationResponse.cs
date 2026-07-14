@@ -3,7 +3,7 @@
 public record GetLocationResponse(
     Guid Id,
     string Name,
-    GetAddressRequest Address,
+    GetAddressResponse Address,
     string Timezone,
     bool IsActive,
     DateTime CreatedAt,

@@ -27,7 +27,7 @@ public class GetLocationHandler : IQueryHandler<GetLocationResponse, GetLocation
                     new GetLocationResponse(
                         l.Id, 
                         l.Name.Value, 
-                        new GetAddressRequest(
+                        new GetAddressResponse(
                             l.Address.Country, 
                             l.Address.Region, 
                             l.Address.City,

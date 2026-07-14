@@ -1,6 +1,6 @@
 ﻿namespace DS.Contracts.Locations.Get;
 
-public record GetAddressRequest(
+public record GetAddressResponse(
     string Country,
     string Region,
     string City,
