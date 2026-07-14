@@ -1,7 +1,7 @@
 ﻿using CSharpFunctionalExtensions;
 using DS.Application.Abstractions;
-using DS.Application.Features.DepartmentLocations.CreateRelation;
-using DS.Application.Features.DepartmentLocations.DeleteRelation;
+using DS.Application.Features.Commands.DepartmentLocations.CreateRelation;
+using DS.Application.Features.Commands.DepartmentLocations.DeleteRelation;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Web.EndpointsResult;
 

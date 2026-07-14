@@ -1,7 +1,7 @@
 using DS.Application.Abstractions;
-using DS.Application.Features.Positions.CreatePosition;
-using DS.Application.Features.Positions.DeletePosition;
-using DS.Application.Features.Positions.UpdatePositionName;
+using DS.Application.Features.Commands.Positions.CreatePosition;
+using DS.Application.Features.Commands.Positions.DeletePosition;
+using DS.Application.Features.Commands.Positions.UpdatePositionName;
 using DS.Contracts.Positions.Create;
 using DS.Contracts.Positions.Update;
 using Microsoft.AspNetCore.Mvc;
