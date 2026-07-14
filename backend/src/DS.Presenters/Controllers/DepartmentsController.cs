@@ -1,8 +1,10 @@
 ﻿using DS.Application.Abstractions;
-using DS.Application.Features.Departments.CreateDepartment;
-using DS.Application.Features.Departments.DeleteDepartment;
-using DS.Application.Features.Departments.UpdateDepartment;
+using DS.Application.Features.Commands.Departments.CreateDepartment;
+using DS.Application.Features.Commands.Departments.DeleteDepartment;
+using DS.Application.Features.Commands.Departments.UpdateDepartment;
+using DS.Application.Features.Queries.Departments.GetDepartment;
 using DS.Contracts.Departments.Create;
+using DS.Contracts.Departments.Get;
 using DS.Contracts.Departments.Update;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Web.EndpointsResult;
@@ -20,6 +22,15 @@ public class DepartmentsController : ControllerBase
         CancellationToken cancellationToken)
     {
         return await handler.Handle(new CreateDepartmentCommand(request), cancellationToken);
+    }
+
+    [HttpGet("{departmentId:guid}")]
+    public async Task<EndpointResult<GetDepartmentResponse>> Get(
+        [FromRoute] Guid departmentId,
+        [FromServices] IQueryHandler<GetDepartmentResponse, GetDepartmentQuery> queryHandler,
+        CancellationToken cancellationToken)
+    {
+        return await queryHandler.Handle(new GetDepartmentQuery(departmentId), cancellationToken);
     }
 
     // [HttpPut("{departmentId:guid}")]

@@ -1,6 +1,6 @@
 using DS.Application.Abstractions;
-using DS.Application.Features.DepartmentPositions.CreateRelation;
-using DS.Application.Features.DepartmentPositions.DeleteRelation;
+using DS.Application.Features.Commands.DepartmentPositions.CreateRelation;
+using DS.Application.Features.Commands.DepartmentPositions.DeleteRelation;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Web.EndpointsResult;
 

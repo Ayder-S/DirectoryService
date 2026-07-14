@@ -74,6 +74,8 @@ try
 
     builder.Services.AddSingleton<IDbConnectionFactory, NpgsqlConnectionFactory>();
     builder.Services.AddScoped<ITransactionManager, TransactionManager>();
+    
+    builder.Services.AddScoped<IReadDbContext>(sp => sp.GetRequiredService<DirectoryServiceDbContext>());
 
     builder.Services.AddScoped<ILocationsRepository, EfCoreLocationsRepository>();
     // builder.Services.AddScoped<ILocationsRepository, NpgsqlLocationsRepository>();

@@ -1,8 +1,9 @@
 using DS.Application.Abstractions;
-using DS.Application.Features.Locations.CreateLocation;
-using DS.Application.Features.Locations.DeleteLocation;
-using DS.Application.Features.Locations.UpdateLocation;
-using DS.Application.Features.Locations.UpdateLocationName;
+using DS.Application.Features.Commands.Locations.CreateLocation;
+using DS.Application.Features.Commands.Locations.DeleteLocation;
+using DS.Application.Features.Commands.Locations.UpdateLocation;
+using DS.Application.Features.Commands.Locations.UpdateLocationName;
+using DS.Application.Features.Queries.Locations.GetLocation;
 using DS.Contracts.Locations.Create;
 using DS.Contracts.Locations.Get;
 using DS.Contracts.Locations.Update;
@@ -25,17 +26,21 @@ public class LocationsController : ControllerBase
     }
     
     // [HttpGet]
-    // public async Task<EndpointResult<PagedResult<GetLocationsRequest>>> Get(
-    //     [FromServices] IQueryHandler<PagedResult<GetLocationsRequest>, GetLocationsQuery> handler,
-    //     [FromQuery] GetLocationsRequest request, 
+    // public async Task<EndpointResult<PagedResult<GetPagedLocationsRequest>>> Get(
+    //     [FromServices] IQueryHandler<PagedResult<GetPagedLocationsRequest>, GetLocationsQuery> handler,
+    //     [FromQuery] GetPagedLocationsRequest request, 
     //     CancellationToken cancellationToken)
     // {
     //     return await handler.Handle(new GetLocationsQuery(request), cancellationToken);
     // } позже будет реализация 
-    [HttpGet]
-    public async Task<IActionResult> Get([FromQuery] GetLocationsRequest request, CancellationToken cancellationToken)
+    
+    [HttpGet("{locationId:guid}")]
+    public async Task<EndpointResult<GetLocationResponse>> Get(
+        [FromRoute] Guid locationId,
+        [FromServices] IQueryHandler<GetLocationResponse, GetLocationQuery> queryHandler,
+        CancellationToken cancellationToken)
     {
-        return Ok();
+        return await queryHandler.Handle(new GetLocationQuery(locationId), cancellationToken);
     }
     
     [HttpPatch("{locationId:guid}")]
