@@ -24,19 +24,23 @@ public class GetLocationHandler : IQueryHandler<GetLocationResponse, GetLocation
             .Where(l => l.Id == request.LocationId)
             .Select(
                 l => 
-                    new GetLocationResponse(
-                        l.Id, 
-                        l.Name.Value, 
-                        new GetAddressResponse(
-                            l.Address.Country, 
-                            l.Address.Region, 
-                            l.Address.City,
-                            l.Address.Street,
-                            l.Address.Building), 
-                        l.Timezone.Value,
-                        l.IsActive,
-                        l.CreatedAt, 
-                        l.UpdatedAt))
+                    new GetLocationResponse
+                    {
+                        Id = l.Id,
+                        Name = l.Name.Value,
+                        Address = new GetAddressResponse
+                        {
+                            Country = l.Address.Country,
+                            Region = l.Address.Region,
+                            City = l.Address.City,
+                            Street = l.Address.Street,
+                            Building = l.Address.Building,
+                        },
+                        Timezone = l.Timezone.Value,
+                        IsActive = l.IsActive,
+                        CreatedAt = l.CreatedAt,
+                        UpdatedAt = l.UpdatedAt,
+                    })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (location is null)

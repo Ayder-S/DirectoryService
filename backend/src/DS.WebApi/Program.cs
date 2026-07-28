@@ -95,7 +95,7 @@ try
     builder.Services.Configure<ApiBehaviorOptions>(options =>
     {
         options.SuppressModelStateInvalidFilter = true;
-    }); // чтобы запрос при невалтдных параметрах доходил до моих хендлеров и валидировался поими методами
+    }); // чтобы запрос при невалидных параметрах доходил до моих хендлеров и валидировался поими методами
 
     var app = builder.Build();
     

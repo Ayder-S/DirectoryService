@@ -22,11 +22,11 @@ public class DirectoryServiceDbContext(DbContextOptions<DirectoryServiceDbContex
     
     public DbSet<DepartmentPosition> DepartmentPositions => Set<DepartmentPosition>();
  
-    public IQueryable<Location> LocationsRead => Set<Location>().AsNoTracking();
+    public IQueryable<Location> LocationsRead => Set<Location>().AsQueryable().AsNoTracking();
 
-    public IQueryable<Department> DepartmentsRead => Set<Department>().AsNoTracking();
+    public IQueryable<Department> DepartmentsRead => Set<Department>().AsQueryable().AsNoTracking();
 
-    public IQueryable<DepartmentLocation> DepartmentLocationsRead => Set<DepartmentLocation>().AsNoTracking();
+    public IQueryable<DepartmentLocation> DepartmentLocationsRead => Set<DepartmentLocation>().AsQueryable().AsNoTracking();
 
-    public IQueryable<DepartmentPosition> DepartmentPositionsRead => Set<DepartmentPosition>().AsNoTracking();
+    public IQueryable<DepartmentPosition> DepartmentPositionsRead => Set<DepartmentPosition>().AsQueryable().AsNoTracking();
 }
