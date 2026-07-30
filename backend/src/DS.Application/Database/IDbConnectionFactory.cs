@@ -1,6 +1,6 @@
 ﻿using System.Data;
 
-namespace DS.Infrastructure.Postgresql.Database;
+namespace DS.Application.Database;
 
 public interface IDbConnectionFactory
 {

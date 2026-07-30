@@ -75,6 +75,8 @@ try
     builder.Services.AddSingleton<IDbConnectionFactory, NpgsqlConnectionFactory>();
     builder.Services.AddScoped<ITransactionManager, TransactionManager>();
     
+    Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
+    
     builder.Services.AddScoped<IReadDbContext>(sp => sp.GetRequiredService<DirectoryServiceDbContext>());
 
     builder.Services.AddScoped<ILocationsRepository, EfCoreLocationsRepository>();
@@ -95,7 +97,7 @@ try
     builder.Services.Configure<ApiBehaviorOptions>(options =>
     {
         options.SuppressModelStateInvalidFilter = true;
-    }); // чтобы запрос при невалтдных параметрах доходил до моих хендлеров и валидировался поими методами
+    }); // чтобы запрос при невалидных параметрах доходил до моих хендлеров и валидировался поими методами
 
     var app = builder.Build();
     

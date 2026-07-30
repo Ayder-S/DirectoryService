@@ -4,8 +4,10 @@ using DS.Application.Features.Commands.Locations.DeleteLocation;
 using DS.Application.Features.Commands.Locations.UpdateLocation;
 using DS.Application.Features.Commands.Locations.UpdateLocationName;
 using DS.Application.Features.Queries.Locations.GetLocation;
+using DS.Application.Features.Queries.Locations.GetTopLocations;
 using DS.Contracts.Locations.Create;
 using DS.Contracts.Locations.Get;
+using DS.Contracts.Locations.GetTop;
 using DS.Contracts.Locations.Update;
 using Microsoft.AspNetCore.Mvc;
 using Shared.Web.EndpointsResult;
@@ -41,6 +43,23 @@ public class LocationsController : ControllerBase
         CancellationToken cancellationToken)
     {
         return await queryHandler.Handle(new GetLocationQuery(locationId), cancellationToken);
+    }
+    
+    [HttpGet("{locationId:guid}/dapper")]
+    public async Task<EndpointResult<GetLocationResponse>> GetDapper(
+        [FromRoute] Guid locationId,
+        [FromServices] GetLocationDapperHandler queryHandler,
+        CancellationToken cancellationToken)
+    {
+        return await queryHandler.Handle(new GetLocationQuery(locationId), cancellationToken);
+    }
+    
+    [HttpGet("top")]
+    public async Task<EndpointResult<IReadOnlyList<TopLocationDto>>> GetTop(
+        [FromServices] IQueryHandler<IReadOnlyList<TopLocationDto>, GetTopLocationsQuery> queryHandler,
+        CancellationToken cancellationToken)
+    {
+        return await queryHandler.Handle(new GetTopLocationsQuery(), cancellationToken);
     }
     
     [HttpPatch("{locationId:guid}")]
