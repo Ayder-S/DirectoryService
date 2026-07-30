@@ -43,6 +43,15 @@ public class LocationsController : ControllerBase
         return await queryHandler.Handle(new GetLocationQuery(locationId), cancellationToken);
     }
     
+    [HttpGet("{locationId:guid}/dapper")]
+    public async Task<EndpointResult<GetLocationResponse>> GetDapper(
+        [FromRoute] Guid locationId,
+        [FromServices] GetLocationDapperHandler queryHandler,
+        CancellationToken cancellationToken)
+    {
+        return await queryHandler.Handle(new GetLocationQuery(locationId), cancellationToken);
+    }
+    
     [HttpPatch("{locationId:guid}")]
     public async Task<EndpointResult<Guid>> UpdateLocation(
         [FromRoute] Guid locationId,

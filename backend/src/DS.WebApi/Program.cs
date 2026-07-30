@@ -75,6 +75,8 @@ try
     builder.Services.AddSingleton<IDbConnectionFactory, NpgsqlConnectionFactory>();
     builder.Services.AddScoped<ITransactionManager, TransactionManager>();
     
+    Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
+    
     builder.Services.AddScoped<IReadDbContext>(sp => sp.GetRequiredService<DirectoryServiceDbContext>());
 
     builder.Services.AddScoped<ILocationsRepository, EfCoreLocationsRepository>();

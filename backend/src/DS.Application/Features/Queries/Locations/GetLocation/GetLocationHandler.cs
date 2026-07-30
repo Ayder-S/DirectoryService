@@ -1,6 +1,7 @@
 ﻿using CSharpFunctionalExtensions;
 using DS.Application.Abstractions;
 using DS.Application.Database;
+using DS.Contracts.Departments.Get;
 using DS.Contracts.Locations.Get;
 using Microsoft.EntityFrameworkCore;
 using Shared.Kernel.AppFails;
@@ -22,9 +23,7 @@ public class GetLocationHandler : IQueryHandler<GetLocationResponse, GetLocation
     {
         var location = await _readDbContext.LocationsRead
             .Where(l => l.Id == request.LocationId)
-            .Select(
-                l => 
-                    new GetLocationResponse
+            .Select(l => new GetLocationResponse
                     {
                         Id = l.Id,
                         Name = l.Name.Value,
@@ -40,6 +39,16 @@ public class GetLocationHandler : IQueryHandler<GetLocationResponse, GetLocation
                         IsActive = l.IsActive,
                         CreatedAt = l.CreatedAt,
                         UpdatedAt = l.UpdatedAt,
+                        Departments = _readDbContext.DepartmentsRead
+                            .Where(d => _readDbContext.DepartmentLocationsRead
+                                .Any(dl => dl.DepartmentId == d.Id && dl.LocationId == l.Id))
+                            .OrderBy(d => d.Name)
+                            .Select(d => new DepartmentDto
+                            {
+                                Id = d.Id,
+                                Name = d.Name.Value,
+                                Identifier = d.Identifier.Value,
+                            }).ToList(),
                     })
             .FirstOrDefaultAsync(cancellationToken);
 
