@@ -3,4 +3,4 @@ using DS.Contracts.Departments.Get;
 
 namespace DS.Application.Features.Queries.Departments.GetDepartment;
 
-public record GetDepartmentQuery(Guid DepartmentId) : IQuery<GetDepartmentResponse>;
+public record GetDepartmentByIdQuery(Guid DepartmentId) : IQuery<GetDepartmentResponse>;

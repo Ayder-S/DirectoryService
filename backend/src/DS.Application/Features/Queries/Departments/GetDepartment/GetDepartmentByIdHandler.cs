@@ -7,32 +7,31 @@ using Shared.Kernel.AppFails;
 
 namespace DS.Application.Features.Queries.Departments.GetDepartment;
 
-public class GetDepartmentHandler : IQueryHandler<GetDepartmentResponse, GetDepartmentQuery>
+public class GetDepartmentByIdHandler : IQueryHandler<GetDepartmentResponse, GetDepartmentByIdQuery>
 {
     private readonly IReadDbContext _readDbContext;
 
-    public GetDepartmentHandler(IReadDbContext readDbContext)
+    public GetDepartmentByIdHandler(IReadDbContext readDbContext)
     {
         _readDbContext = readDbContext;
     }
 
-    public async Task<Result<GetDepartmentResponse, ErrorsList>> Handle(
-        GetDepartmentQuery request,
-        CancellationToken cancellationToken)
+    public async Task<Result<GetDepartmentResponse, ErrorsList>> Handle(GetDepartmentByIdQuery request, CancellationToken cancellationToken)
     {
         var department = await _readDbContext.DepartmentsRead
             .Where(d => d.Id == request.DepartmentId)
-            .Select(d =>
-                new GetDepartmentResponse(
-                    d.Id,
-                    d.ParentId,
-                    d.Name.Value,
-                    d.Identifier.Value,
-                    d.Path.Value,
-                    d.Depth.Value,
-                    d.IsActive,
-                    d.CreatedAt,
-                    d.UpdatedAt))
+            .Select(d => new GetDepartmentResponse
+            {
+                Id = d.Id,
+                ParentId = d.ParentId,
+                Name = d.Name.Value,
+                Identifier = d.Identifier.Value,
+                Path = d.Path.Value,
+                Depth = d.Depth.Value,
+                IsActive = d.IsActive,
+                CreatedAt = d.CreatedAt,
+                UpdatedAt = d.UpdatedAt,
+            })
             .FirstOrDefaultAsync(cancellationToken);
 
         if (department is null)

@@ -1,6 +1,7 @@
 ﻿using CSharpFunctionalExtensions;
 using DS.Application.Abstractions;
 using DS.Application.Database;
+using DS.Application.Features.Queries.Departments.GetDepartment;
 using DS.Contracts.Departments.Get;
 using DS.Contracts.Locations.Get;
 using Microsoft.EntityFrameworkCore;
@@ -8,11 +9,11 @@ using Shared.Kernel.AppFails;
 
 namespace DS.Application.Features.Queries.Locations.GetLocation;
 
-public class GetLocationHandler : IQueryHandler<GetLocationResponse, GetLocationQuery>
+public class GetLocationByIdHandler : IQueryHandler<GetLocationResponse, GetLocationQuery>
 {
     private readonly IReadDbContext _readDbContext;
 
-    public GetLocationHandler(IReadDbContext readDbContext)
+    public GetLocationByIdHandler(IReadDbContext readDbContext)
     {
         _readDbContext = readDbContext;
     }

@@ -2,17 +2,18 @@
 using Dapper;
 using DS.Application.Abstractions;
 using DS.Application.Database;
+using DS.Application.Features.Queries.Departments.GetDepartment;
 using DS.Contracts.Departments.Get;
 using DS.Contracts.Locations.Get;
 using Shared.Kernel.AppFails;
 
 namespace DS.Application.Features.Queries.Locations.GetLocation;
 
-public class GetLocationDapperHandler : IQueryHandler<GetLocationResponse, GetLocationQuery>
+public class GetLocationByIdDapperHandler : IQueryHandler<GetLocationResponse, GetLocationQuery>
 {
     private readonly IDbConnectionFactory _dbConnectionFactory;
 
-    public GetLocationDapperHandler(IDbConnectionFactory dbConnectionFactory)
+    public GetLocationByIdDapperHandler(IDbConnectionFactory dbConnectionFactory)
     {
         _dbConnectionFactory = dbConnectionFactory;
     }
