@@ -1,13 +1,15 @@
 ﻿namespace Shared.Kernel.Pagination;
 
 public record PagedResult<T>(
-    IReadOnlyList<T> Results,
+    IReadOnlyList<T> Items,
     int Page,
     int PageSize,
-    int TotalPages)
+    int TotalCount)
 {
-    public int TotalPages =>
-        PageSize * (Page - 1) / PageSize; // перенос оставшихся элементов на новую неполную страницу
+    public int TotalPages 
+        => PageSize <= 0 
+            ? 0 
+            : (TotalCount + PageSize - 1) / PageSize;
     
     public bool HasPreviousPage => Page > 1;
     public bool HasNextPage => Page < TotalPages;

@@ -7,6 +7,8 @@ using DS.Contracts.Departments.Create;
 using DS.Contracts.Departments.Get;
 using DS.Contracts.Departments.Update;
 using Microsoft.AspNetCore.Mvc;
+using Shared.Kernel.AppFails;
+using Shared.Kernel.Pagination;
 using Shared.Web.EndpointsResult;
 
 namespace DS.Presenters.Controllers;
@@ -25,12 +27,21 @@ public class DepartmentsController : ControllerBase
     }
 
     [HttpGet("{departmentId:guid}")]
-    public async Task<EndpointResult<GetDepartmentResponse>> Get(
+    public async Task<EndpointResult<GetDepartmentResponse>> GetById(
         [FromRoute] Guid departmentId,
-        [FromServices] IQueryHandler<GetDepartmentResponse, GetDepartmentQuery> queryHandler,
+        [FromServices] IQueryHandler<GetDepartmentResponse, GetDepartmentByIdQuery> queryHandler,
         CancellationToken cancellationToken)
     {
-        return await queryHandler.Handle(new GetDepartmentQuery(departmentId), cancellationToken);
+        return await queryHandler.Handle(new GetDepartmentByIdQuery(departmentId), cancellationToken);
+    }
+    
+    [HttpGet]
+    public async Task<EndpointResult<PagedResult<DepartmentListItemDto>>> Get(
+        [FromQuery] GetDepartmentsRequest request,
+        [FromServices] IQueryHandler<PagedResult<DepartmentListItemDto>, GetDepartmentsQuery> queryHandler,
+        CancellationToken cancellationToken)
+    {
+        return await queryHandler.Handle(new GetDepartmentsQuery(request), cancellationToken);
     }
 
     // [HttpPut("{departmentId:guid}")]

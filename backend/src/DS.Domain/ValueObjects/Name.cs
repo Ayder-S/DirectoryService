@@ -28,4 +28,6 @@ public record Name
     }
     
     public static Name ReadName(string value) => new Name(value);
+    
+    public static explicit operator string(Name name) => name.Value;
 }
